@@ -30,6 +30,11 @@ patch(rc, r'(VALUE "FileDescription", )"[^"]*"', rf'\g<1>"{q(m["descripcion"])}"
 patch(rc, r'(VALUE "ProductName", )"[^"]*"', rf'\g<1>"{q(m["nombre"])}"')
 patch(rc, r'(VALUE "LegalCopyright", )"[^"]*"', rf'\g<1>"Basado en RustDesk (AGPL-3.0). {q(m["empresa"])}"')
 
+port = "libs/portable/Cargo.toml"  # propiedades del instalador (.exe que se descarga)
+patch(port, r'(\nLegalCopyright = )"[^"]*"', rf'\g<1>"Basado en RustDesk (AGPL-3.0). {q(m["empresa"])}"')
+patch(port, r'(\nProductName = )"[^"]*"', rf'\g<1>"{q(m["nombre"])}"')
+patch(port, r'(\nFileDescription = )"[^"]*"', rf'\g<1>"{q(m["descripcion"])}"')
+
 ico = root / "nexcera/iconos"
 copias = {
     "icon.png": ["res/icon.png", "res/mac-icon.png"],

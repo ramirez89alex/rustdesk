@@ -288,6 +288,13 @@ jobs:
         name: Nexcera-Windows
         path: ./SignOutput/Nexcera-*.exe
         if-no-files-found: error
+    - name: Quitar instalador anterior con el mismo nombre
+      shell: bash
+      env:
+        GH_TOKEN: ${{ github.token }}
+      run: |
+        id=$(gh api "repos/${{ github.repository }}/releases/tags/nexcera-${{ env.VERSION }}" --jq '.assets[] | select(.name=="Nexcera-${{ env.VERSION }}-x64.exe") | .id' 2>/dev/null || true)
+        if [ -n "$id" ]; then gh api -X DELETE "repos/${{ github.repository }}/releases/assets/$id"; fi
     - name: Publicar en Releases
       uses: softprops/action-gh-release@de2c0eb89ae2a093876385947365aca7b0e5f844
       with:
