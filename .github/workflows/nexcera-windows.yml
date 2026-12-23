@@ -7,6 +7,7 @@ on:
 permissions:
   contents: write
 env:
+  INSTALADOR: Nexcera_GrupoPuro-x64.exe
   SCITER_RUST_VERSION: '1.75'
   RUST_VERSION: '1.75'
   MAC_RUST_VERSION: '1.81'
@@ -280,25 +281,25 @@ jobs:
     - name: Renombrar instalador
       shell: bash
       run: |-
-        mv ./SignOutput/rustdesk-${{ env.VERSION }}-${{ matrix.job.arch }}.exe ./SignOutput/Nexcera-${{ env.VERSION }}-x64.exe
+        mv ./SignOutput/rustdesk-${{ env.VERSION }}-${{ matrix.job.arch }}.exe ./SignOutput/${{ env.INSTALADOR }}
         ls -l ./SignOutput
     - name: Subir instalador como artefacto
       uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
       with:
         name: Nexcera-Windows
-        path: ./SignOutput/Nexcera-*.exe
+        path: ./SignOutput/${{ env.INSTALADOR }}
         if-no-files-found: error
-    - name: Quitar instalador anterior con el mismo nombre
+    - name: Quitar instaladores anteriores de Nexcera
       shell: bash
       env:
         GH_TOKEN: ${{ github.token }}
       run: |
-        id=$(gh api "repos/${{ github.repository }}/releases/tags/nexcera-${{ env.VERSION }}" --jq '.assets[] | select(.name=="Nexcera-${{ env.VERSION }}-x64.exe") | .id' 2>/dev/null || true)
-        if [ -n "$id" ]; then gh api -X DELETE "repos/${{ github.repository }}/releases/assets/$id"; fi
+        id=$(gh api "repos/${{ github.repository }}/releases/tags/nexcera-${{ env.VERSION }}" --jq '.assets[] | select(.name | startswith("Nexcera")) | .id' 2>/dev/null || true)
+        for i in $id; do gh api -X DELETE "repos/${{ github.repository }}/releases/assets/$i"; done
     - name: Publicar en Releases
       uses: softprops/action-gh-release@de2c0eb89ae2a093876385947365aca7b0e5f844
       with:
         prerelease: false
         tag_name: nexcera-${{ env.VERSION }}
         name: Nexcera ${{ env.VERSION }}
-        files: ./SignOutput/Nexcera-*.exe
+        files: ./SignOutput/${{ env.INSTALADOR }}
