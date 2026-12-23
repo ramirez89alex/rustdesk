@@ -35,6 +35,10 @@ patch(port, r'(\nLegalCopyright = )"[^"]*"', rf'\g<1>"Basado en RustDesk (AGPL-3
 patch(port, r'(\nProductName = )"[^"]*"', rf'\g<1>"{q(m["nombre"])}"')
 patch(port, r'(\nFileDescription = )"[^"]*"', rf'\g<1>"{q(m["descripcion"])}"')
 
+# El servidor propio va incluido en el programa: no mostrar "configure su propio servidor"
+patch("src/common.rs", r'(pub fn using_public_server\(\) -> bool \{\n)\s*crate::get_custom_rendezvous_server\(get_option\("custom-rendezvous-server"\)\)\.is_empty\(\)',
+      r'\g<1>    false')
+
 ico = root / "nexcera/iconos"
 copias = {
     "icon.png": ["res/icon.png", "res/mac-icon.png"],
