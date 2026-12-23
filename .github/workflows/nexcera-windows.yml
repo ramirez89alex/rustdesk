@@ -7,6 +7,7 @@ on:
 permissions:
   contents: write
 env:
+  PROGRAMA_EXE: Nexcera.exe
   INSTALADOR: Nexcera_GrupoPuro-x64.exe
   SCITER_RUST_VERSION: '1.75'
   RUST_VERSION: '1.75'
@@ -274,7 +275,9 @@ jobs:
         sed -i '/dpiAware/d' res/manifest.xml
         pushd ./libs/portable
         pip3 install --only-binary=:all: --require-hashes -r ../../.github/requirements/portable-pack.txt
-        python3 ./generate.py -f ../../rustdesk/ -o . -e ../../rustdesk/rustdesk.exe
+        # el instalador busca {APP_NAME}.exe, así que el programa debe llamarse Nexcera.exe
+        mv ../../rustdesk/rustdesk.exe ../../rustdesk/${{ env.PROGRAMA_EXE }}
+        python3 ./generate.py -f ../../rustdesk/ -o . -e ../../rustdesk/${{ env.PROGRAMA_EXE }}
         popd
         mkdir -p ./SignOutput
         mv ./target/release/rustdesk-portable-packer.exe ./SignOutput/rustdesk-${{ env.VERSION }}-${{ matrix.job.arch }}.exe
