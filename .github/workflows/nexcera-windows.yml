@@ -3,6 +3,9 @@ name: Nexcera - Windows
 on:
   push:
     branches: [nexcera]
+    paths-ignore:
+      - 'nexcera/actualizador/**'
+      - '**/*.md'
   workflow_dispatch:
 permissions:
   contents: write
