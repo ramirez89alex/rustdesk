@@ -4,16 +4,6 @@ on:
   push:
     branches: [nexcera]
   workflow_dispatch:
-    inputs:
-      upload-artifact:
-        type: boolean
-        default: true
-      upload-tag:
-        type: string
-        default: "nexcera"
-      publish-update-metadata:
-        type: boolean
-        default: false
 permissions:
   contents: write
 env:
@@ -33,7 +23,7 @@ env:
   FLUTTER_RISCV64_ENGINE: 5a2a6a42cce67f965cf540fcecf616faca624aa1
   FLUTTER_RISCV64_ENGINE_SHA256: a305a700a3edc91511beae6d8e7f48b7bde43ae36dcfc43aadf302ea8b1b7b18
   FLUTTER_ELINUX_VERSION: 3.16.9
-  TAG_NAME: ${{ inputs.upload-tag }}
+  TAG_NAME: nexcera
   VCPKG_BINARY_SOURCES: clear;x-gha,readwrite
   VCPKG_COMMIT_ID: 9e593bb18ea69cc5095e012465dcd675a822ed0d
   ARMV7_VCPKG_COMMIT_ID: 6f29f12e82a8293156836ad81cc9bf5af41fe836
@@ -41,14 +31,14 @@ env:
   NDK_VERSION: r28c
   ANDROID_SIGNING_KEY: ${{ secrets.ANDROID_SIGNING_KEY }}
   MACOS_P12_BASE64: ${{ secrets.MACOS_P12_BASE64 }}
-  UPLOAD_ARTIFACT: ${{ inputs.upload-artifact }}
-  PUBLISH_UPDATE_METADATA: ${{ inputs.publish-update-metadata }}
+  UPLOAD_ARTIFACT: true
+  PUBLISH_UPDATE_METADATA: false
   SIGN_BASE_URL: '-2'
 jobs:
   generate-bridge:
     uses: ./.github/workflows/bridge.yml
     with:
-      use-cache: ${{ !inputs.upload-artifact }}
+      use-cache: false
   build-RustDeskTempTopMostWindow:
     uses: ./.github/workflows/third-party-RustDeskTempTopMostWindow.yml
     strategy:
@@ -58,7 +48,7 @@ jobs:
         - target: windows-2022
           platform: x64
     with:
-      upload-artifact: ${{ inputs.upload-artifact }}
+      upload-artifact: true
       target: ${{ matrix.job.target }}
       configuration: Release
       platform: ${{ matrix.job.platform }}
@@ -175,7 +165,7 @@ jobs:
       with:
         vcpkgDirectory: C:\vcpkg
         vcpkgGitCommitId: ${{ env.VCPKG_COMMIT_ID }}
-        doNotCache: ${{ inputs.upload-artifact }}
+        doNotCache: true
     - name: Install vcpkg dependencies
       env:
         VCPKG_BINARY_SOURCES: ${{ steps.vcpkg-cache.outputs.binary-sources || 'clear' }}
@@ -266,7 +256,7 @@ jobs:
         fi
     - name: Download RustDeskTempTopMostWindow artifacts
       uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c
-      if: ${{ inputs.upload-artifact }}
+      if: true
       with:
         name: ${{ matrix.job.arch == 'aarch64' && 'topmostwindow-artifacts-ARM64' || 'topmostwindow-artifacts-x64' }}
         path: ./rustdesk
